@@ -11,7 +11,7 @@ export default function Page() {
   return (
 
     <div className="flex min-h-svh p-6">
-      <p>app/web</p>
+      <p>app/widget</p>
       {JSON.stringify(users)}
       <Button onClick={() => addUser()}>Add</Button>
     </div>
