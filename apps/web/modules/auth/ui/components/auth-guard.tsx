@@ -1,3 +1,5 @@
+"use client";
+
 import { AuthLayout } from "../layout/auth-layout";
 import { Authenticated, Unauthenticated, AuthLoading } from "convex/react";
 

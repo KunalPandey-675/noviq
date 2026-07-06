@@ -13,7 +13,7 @@ export const useVapi = () => {
     const [transcript, setTranscript] = useState<TranscriptMessage[]>([]);
 
     useEffect(() => {
-        const vapiInstance = new Vapi("18465a72-7212-495e-afa7-2b5f3f5ec0c7")
+        const vapiInstance = new Vapi("")
         setVapi(vapiInstance)
 
         vapiInstance.on("call-start", () => {
@@ -61,7 +61,7 @@ export const useVapi = () => {
         setIsConnecting(true);
 
         if (vapi) {
-            vapi.start("6c3b15c7-a85f-4b84-93a5-0b3661e3c637");
+            vapi.start("");
         }
     }
 
