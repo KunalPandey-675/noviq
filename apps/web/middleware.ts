@@ -2,7 +2,6 @@ import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 const isPuliceRoute = createRouteMatcher([
   "/sign-in(.*)",
   "/sign-up(.*)",
-  "/test"
 ])
 export default clerkMiddleware(async (auth, req) => {
   if (!isPuliceRoute(req)) {
