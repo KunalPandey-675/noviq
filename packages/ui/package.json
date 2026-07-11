@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@dicebear/collection": "^9.2.3",
+    "@dicebear/core": "^9.2.3",
     "@hookform/resolvers": "^5.4.0",
     "@radix-ui/react-use-controllable-state": "^1.2.3",
     "class-variance-authority": "^0.7.1",
