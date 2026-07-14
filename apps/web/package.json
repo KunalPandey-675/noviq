@@ -12,14 +12,16 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ai-sdk/provider-utils": "4.0.6",
     "@base-ui/react": "^1.6.0",
     "@clerk/nextjs": "^7.5.12",
-    "@convex-dev/agent": "0.1.16",
+    "@convex-dev/agent": "^0.6.4",
     "@hookform/resolvers": "5.4.0",
     "@shadcn/react": "^0.2.0",
     "@workspace/backend": "workspace:*",
     "@workspace/math": "workspace:*",
     "@workspace/ui": "workspace:*",
+    "ai": "6.0.35",
     "cmdk": "^1.1.1",
     "convex": "^1.42.1",
     "countries-and-timezones": "^3.9.0",

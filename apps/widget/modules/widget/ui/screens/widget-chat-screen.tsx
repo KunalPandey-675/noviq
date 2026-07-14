@@ -134,7 +134,17 @@ export const WidgetChatScreen = () => {
                                 key={message.id}
                             >
                                 <AIMessageContent>
-                                    <AIResponse>{message.content}</AIResponse>
+                                    {message.parts.map((part, index) => {
+                                        if (part.type === "text") {
+                                            return (
+                                                <AIResponse key={index}>
+                                                    {part.text}
+                                                </AIResponse>
+                                            );
+                                        }
+
+                                        return null;
+                                    })}
                                 </AIMessageContent>
                                 {message.role === "assistant" && (
                                     <DicebearAvatar
