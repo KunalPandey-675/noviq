@@ -12,12 +12,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@convex-dev/agent": "0.1.16",
+    "@ai-sdk/provider-utils": "4.0.6",
+    "@convex-dev/agent": "^0.6.4",
     "@hookform/resolvers": "5.4.0",
     "@vapi-ai/web": "^2.5.2",
     "@workspace/backend": "workspace:*",
     "@workspace/math": "workspace:*",
     "@workspace/ui": "workspace:*",
+    "ai": "6.0.35",
     "convex": "^1.42.1",
     "date-fns": "^4.4.0",
     "jotai": "^2.20.1",

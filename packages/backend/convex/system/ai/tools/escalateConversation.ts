@@ -1,12 +1,12 @@
-import { createTool } from "@convex-dev/agent";
+import { createTool, type ToolCtx } from "@convex-dev/agent";
 import z from "zod";
 import { internal } from "../../../_generated/api";
 import { supportAgent } from "../agents/supportAgent";
 
 export const escalateConversation = createTool({
     description: "Escalate a conversation",
-    args: z.object({}),
-    handler: async (ctx) => {
+    inputSchema: z.object({}),
+    execute: async (ctx: ToolCtx): Promise<string> => {
         if (!ctx.threadId) {
             return "Missing thread ID";
         }
