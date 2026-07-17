@@ -164,7 +164,13 @@ export const ConversationIdView = ({
             onLoadMore={handleLoadMore}
             ref={topElementRef}
           />
-          {toUIMessages(messages.results ?? [])?.map((message) => (
+          {toUIMessages(messages.results ?? [])
+            ?.filter((message) =>
+              message.parts.some(
+                (part) => part.type === "text" && part.text.trim().length > 0
+              )
+            )
+            .map((message) => (
             <AIMessage
               // In reverse, because we are watching from "assistant" prespective
               from={message.role === "user" ? "assistant" : "user"}
