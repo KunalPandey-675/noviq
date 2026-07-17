@@ -127,7 +127,13 @@ export const WidgetChatScreen = () => {
                         onLoadMore={handleLoadMore}
                         ref={topElementRef}
                     />
-                    {toUIMessages(messages.results ?? [])?.map((message) => {
+                    {toUIMessages(messages.results ?? [])
+                        ?.filter((message) =>
+                            message.parts.some(
+                                (part) => part.type === "text" && part.text.trim().length > 0
+                            )
+                        )
+                        .map((message) => {
                         return (
                             <AIMessage
                                 from={message.role === "user" ? "user" : "assistant"}

@@ -6,6 +6,7 @@ import { paginationOptsValidator } from "convex/server";
 import { saveMessage } from "@convex-dev/agent";
 import { generateText } from "ai";
 import { google } from "@ai-sdk/google";
+import { OPERATOR_MESSAGE_ENHANCEMENT_PROMPT } from "../system/ai/constants";
 
 export const enhanceResponse = action({
     args: {
@@ -35,7 +36,7 @@ export const enhanceResponse = action({
             messages: [
                 {
                     role: "system",
-                    content: "Rewrite the following message to be more professional, clear, and helpful. Return ONLY the rewritten message — no explanations, no options, no extra commentary."
+                    content: OPERATOR_MESSAGE_ENHANCEMENT_PROMPT,
                 },
                 {
                     role: "user",
