@@ -59,6 +59,9 @@ importers:
       ai:
         specifier: 6.0.35
         version: 6.0.35(zod@4.4.3)
+      bowser:
+        specifier: ^2.14.1
+        version: 2.14.1
       cmdk:
         specifier: ^1.1.1
         version: 1.1.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -253,6 +256,9 @@ importers:
       convex-helpers:
         specifier: ^0.1.120
         version: 0.1.120(@standard-schema/spec@1.1.0)(convex@1.42.1(@clerk/react@6.11.3(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4))(hono@4.12.27)(react@19.2.4)(typescript@6.0.3)(zod@4.4.3)
+      svix:
+        specifier: ^1.98.0
+        version: 1.98.0
       zod:
         specifier: 4.4.3
         version: 4.4.3
@@ -5060,6 +5066,9 @@ packages:
   supports-preserve-symlinks-flag@1.0.0:
     resolution: {integrity: sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w==}
     engines: {node: '>= 0.4'}
+
+  svix@1.98.0:
+    resolution: {integrity: sha512-Pe7zeGemPEFrpSmfzaX8/u2PballejtzoYQejklzK3qB1tQHDePbFcIStArAsaIx292/pDH5cU+YeIBro5Awww==}
 
   systeminformation@5.31.11:
     resolution: {integrity: sha512-I6O7iaUj23AXRgCPDDnvi3xHvdOLp4+1YMbF+X194lJwY1NeWojgHJPhslVKcmTtrLTguRk3QJK+xEdTiI3P0w==}
@@ -10306,6 +10315,10 @@ snapshots:
       has-flag: 4.0.0
 
   supports-preserve-symlinks-flag@1.0.0: {}
+
+  svix@1.98.0:
+    dependencies:
+      standardwebhooks: 1.0.0
 
   systeminformation@5.31.11: {}
 
