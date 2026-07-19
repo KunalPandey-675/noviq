@@ -1,5 +1,7 @@
 import Vapi from "@vapi-ai/web";
+import { useAtomValue } from "jotai";
 import { useEffect, useState } from "react";
+import { vapiSecretsAtom, widgetSettingsAtom } from "../atoms/widget-atoms";
 
 interface TranscriptMessage {
     role: "user" | "assistant";
@@ -11,11 +13,15 @@ export const useVapi = () => {
     const [isConnecting, setIsConnecting] = useState(false);
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [transcript, setTranscript] = useState<TranscriptMessage[]>([]);
-
+    const vapiSecrets = useAtomValue(vapiSecretsAtom);
+    const widgetSettings = useAtomValue(widgetSettingsAtom);
     useEffect(() => {
-        const vapiInstance = new Vapi("")
-        setVapi(vapiInstance)
+        if (!vapiSecrets) {
+            return;
+        }
 
+        const vapiInstance = new Vapi(vapiSecrets.publicApiKey);
+        setVapi(vapiInstance);
         vapiInstance.on("call-start", () => {
             setIsConnected(true);
             setIsConnecting(false);
@@ -53,15 +59,15 @@ export const useVapi = () => {
             vapiInstance?.stop();
         }
 
-    }, [])
+    }, [vapiSecrets])
     const startCall = () => {
-        // if (!vapiSecrets || !widgetSettings?.vapiSettings?.assistantId) {
-        //     return;
-        // }
+        if (!vapiSecrets || !widgetSettings?.vapiSettings?.assistantId) {
+            return;
+        }
         setIsConnecting(true);
 
         if (vapi) {
-            vapi.start("");
+            vapi.start(widgetSettings.vapiSettings.assistantId);
         }
     }
 
