@@ -7,8 +7,7 @@ import { escalateConversation } from "../system/ai/tools/escalateConversation";
 import { resolveConversation } from "../system/ai/tools/resolveConversation";
 import { saveMessage } from "@convex-dev/agent";
 import { search } from "../system/ai/tools/search";
-
-const MAX_MESSAGE_LENGTH = 4000;
+import { MAX_MESSAGE_LENGTH } from "../constants";
 
 export const create = action({
   args: {
@@ -89,7 +88,7 @@ export const create = action({
     const shouldTriggerAgent = conversation.status === "unresolved" && subscription?.status === "active"
 
     if (shouldTriggerAgent) {
-      await supportAgent.generateText(
+      const result = await supportAgent.generateText(
         ctx,
         { threadId: args.threadId },
         {
@@ -100,11 +99,23 @@ export const create = action({
             searchTool: search,
           }
         },
-      )
+      );
+
+      await ctx.runMutation(internal.system.conversations.updateLastMessage, {
+        threadId: args.threadId,
+        text: result.text.trim() || prompt,
+        role: "assistant",
+      });
     } else {
       await saveMessage(ctx, components.agent, {
         threadId: args.threadId,
         prompt,
+      });
+
+      await ctx.runMutation(internal.system.conversations.updateLastMessage, {
+        threadId: args.threadId,
+        text: prompt,
+        role: "user",
       });
     }
   },

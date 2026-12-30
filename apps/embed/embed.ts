@@ -5,6 +5,7 @@ import { chatBubbleIcon, closeIcon } from './icons.js';
   let iframe: HTMLIFrameElement | null = null;
   let container: HTMLDivElement | null = null;
   let button: HTMLButtonElement | null = null;
+  let iframeLoaded = false;
   let isOpen = false;
 
   // Get configuration from script tag
@@ -98,9 +99,9 @@ import { chatBubbleIcon, closeIcon } from './icons.js';
       transition: all 0.3s ease;
     `;
 
-    // Create iframe
+    // Create iframe (loaded on first open to avoid fetching the widget eagerly)
     iframe = document.createElement('iframe');
-    iframe.src = buildWidgetUrl();
+    iframeLoaded = false;
     iframe.style.cssText = `
       width: 100%;
       height: 100%;
@@ -149,6 +150,10 @@ import { chatBubbleIcon, closeIcon } from './icons.js';
 
   function show() {
     if (container && button) {
+      if (iframe && !iframeLoaded) {
+        iframe.src = buildWidgetUrl();
+        iframeLoaded = true;
+      }
       isOpen = true;
       container.style.display = 'block';
       // Trigger animation
@@ -184,6 +189,7 @@ import { chatBubbleIcon, closeIcon } from './icons.js';
       container.remove();
       container = null;
       iframe = null;
+      iframeLoaded = false;
     }
     if (button) {
       button.remove();

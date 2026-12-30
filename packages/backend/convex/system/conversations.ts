@@ -43,6 +43,29 @@ export const resolve = internalMutation({
     },
 });
 
+export const updateLastMessage = internalMutation({
+    args: {
+        threadId: v.string(),
+        text: v.string(),
+        role: v.union(v.literal("user"), v.literal("assistant")),
+    },
+    handler: async (ctx, args) => {
+        const conversation = await ctx.db
+            .query("conversations")
+            .withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId))
+            .unique();
+
+        if (!conversation) {
+            return;
+        }
+
+        await ctx.db.patch(conversation._id, {
+            lastMessageText: args.text,
+            lastMessageRole: args.role,
+        });
+    },
+});
+
 export const getByThreadId = internalQuery({
     args: {
         threadId: v.string(),

@@ -6,13 +6,30 @@ import { paginationOptsValidator } from "convex/server";
 import { saveMessage } from "@convex-dev/agent";
 import { generateText } from "ai";
 import { google } from "@ai-sdk/google";
-import { OPERATOR_MESSAGE_ENHANCEMENT_PROMPT } from "../system/ai/constants";
+import { OPERATOR_MESSAGE_ENHANCEMENT_PROMPT, SUPPORT_AI_MODEL } from "../system/ai/constants";
+import { MAX_MESSAGE_LENGTH } from "../constants";
 
 export const enhanceResponse = action({
     args: {
         prompt: v.string(),
     },
     handler: async (ctx, args) => {
+        const prompt = args.prompt.trim();
+
+        if (!prompt) {
+            throw new ConvexError({
+                code: "BAD_REQUEST",
+                message: "Message is required",
+            });
+        }
+
+        if (prompt.length > MAX_MESSAGE_LENGTH) {
+            throw new ConvexError({
+                code: "BAD_REQUEST",
+                message: `Message is too long (max ${MAX_MESSAGE_LENGTH} characters)`,
+            });
+        }
+
         const identity = await ctx.auth.getUserIdentity();
 
         if (identity === null) {
@@ -45,7 +62,7 @@ export const enhanceResponse = action({
         }
 
         const response = await generateText({
-            model: google.chat("gemini-3-flash-preview"),
+            model: google.chat(SUPPORT_AI_MODEL),
             messages: [
                 {
                     role: "system",
@@ -53,7 +70,7 @@ export const enhanceResponse = action({
                 },
                 {
                     role: "user",
-                    content: args.prompt,
+                    content: prompt,
                 },
             ],
         });
@@ -67,6 +84,22 @@ export const create = mutation({
         conversationId: v.id("conversations"),
     },
     handler: async (ctx, args) => {
+        const prompt = args.prompt.trim();
+
+        if (!prompt) {
+            throw new ConvexError({
+                code: "BAD_REQUEST",
+                message: "Message is required",
+            });
+        }
+
+        if (prompt.length > MAX_MESSAGE_LENGTH) {
+            throw new ConvexError({
+                code: "BAD_REQUEST",
+                message: `Message is too long (max ${MAX_MESSAGE_LENGTH} characters)`,
+            });
+        }
+
         const identity = await ctx.auth.getUserIdentity();
 
         if (identity === null) {
@@ -114,8 +147,13 @@ export const create = mutation({
             agentName: identity.familyName,
             message: {
                 role: "assistant",
-                content: args.prompt,
+                content: prompt,
             },
+        });
+
+        await ctx.db.patch(conversation._id, {
+            lastMessageText: prompt,
+            lastMessageRole: "assistant",
         });
     },
 });

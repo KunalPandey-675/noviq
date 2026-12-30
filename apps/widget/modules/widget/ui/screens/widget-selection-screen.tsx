@@ -4,16 +4,17 @@ import { WidgetHeader } from "@/modules/widget/ui/components/widget-header";
 import { Button } from "@workspace/ui/components/button";
 import { useAtomValue, useSetAtom } from "jotai";
 import { ChevronRightIcon, MessageSquareTextIcon, MicIcon, PhoneIcon } from "lucide-react";
-import { contactSessionIdAtomFamily, conversationIdAtom, errorMessageAtom, hasVapiSecretsAtom, organizationIdAtom, screenAtom, widgetSettingsAtom } from "../../atoms/widget-atoms";
-import { useMutation } from "convex/react";
+import { contactSessionIdAtomFamily, conversationIdAtom, errorMessageAtom, hasVapiSecretsAtom, organizationIdAtom, screenAtom, vapiSecretsAtom, widgetSettingsAtom } from "../../atoms/widget-atoms";
+import { useAction, useMutation } from "convex/react";
 import { api } from "@workspace/backend/_generated/api";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { WidgetFooter } from "../components/widget-footer";
 
 export const WidgetSelectionScreen = () => {
     const setScreen = useSetAtom(screenAtom);
     const setErrorMessage = useSetAtom(errorMessageAtom);
     const setConversationId = useSetAtom(conversationIdAtom);
+    const setVapiSecrets = useSetAtom(vapiSecretsAtom);
 
     const widgetSettings = useAtomValue(widgetSettingsAtom);
     const hasVapiSecrets = useAtomValue(hasVapiSecretsAtom);
@@ -23,7 +24,43 @@ export const WidgetSelectionScreen = () => {
     );
 
     const createConversation = useMutation(api.public.conversations.create);
+    const getVapiSecrets = useAction(api.public.secrets.getVapiSecrets);
     const [isPending, setIsPending] = useState(false);
+
+    const needsVapiSecrets = Boolean(
+        widgetSettings?.vapiSettings?.assistantId ||
+        widgetSettings?.vapiSettings?.phoneNumber
+    );
+
+    useEffect(() => {
+        if (!organizationId || !needsVapiSecrets || hasVapiSecrets) {
+            return;
+        }
+
+        let cancelled = false;
+
+        getVapiSecrets({ organizationId })
+            .then((secrets) => {
+                if (!cancelled) {
+                    setVapiSecrets(secrets);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setVapiSecrets(null);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [
+        organizationId,
+        needsVapiSecrets,
+        hasVapiSecrets,
+        getVapiSecrets,
+        setVapiSecrets,
+    ]);
 
     const handleNewConversation = async () => {
         if (!organizationId) {

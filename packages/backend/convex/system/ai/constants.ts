@@ -1,3 +1,5 @@
+export const SUPPORT_AI_MODEL = "gemini-3-flash-preview";
+
 export const SUPPORT_AGENT_PROMPT = `
 # Support Assistant - Customer Service AI
 
