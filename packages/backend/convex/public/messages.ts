@@ -8,6 +8,8 @@ import { resolveConversation } from "../system/ai/tools/resolveConversation";
 import { saveMessage } from "@convex-dev/agent";
 import { search } from "../system/ai/tools/search";
 
+const MAX_MESSAGE_LENGTH = 4000;
+
 export const create = action({
   args: {
     prompt: v.string(),
@@ -15,6 +17,22 @@ export const create = action({
     contactSessionId: v.id("contactSessions"),
   },
   handler: async (ctx, args) => {
+    const prompt = args.prompt.trim();
+
+    if (!prompt) {
+      throw new ConvexError({
+        code: "BAD_REQUEST",
+        message: "Message is required",
+      });
+    }
+
+    if (prompt.length > MAX_MESSAGE_LENGTH) {
+      throw new ConvexError({
+        code: "BAD_REQUEST",
+        message: `Message is too long (max ${MAX_MESSAGE_LENGTH} characters)`,
+      });
+    }
+
     const contactSession = await ctx.runQuery(
       internal.system.contactSessions.getOne,
       {
@@ -43,6 +61,13 @@ export const create = action({
       });
     }
 
+    if (conversation.contactSessionId !== args.contactSessionId) {
+      throw new ConvexError({
+        code: "UNAUTHORIZED",
+        message: "Invalid session",
+      });
+    }
+
     if (conversation.status === "resolved") {
       throw new ConvexError({
         code: "BAD_REQUEST",
@@ -68,7 +93,7 @@ export const create = action({
         ctx,
         { threadId: args.threadId },
         {
-          prompt: args.prompt,
+          prompt,
           tools: {
             escalateConversationTool: escalateConversation,
             resolveConversationTool: resolveConversation,
@@ -79,7 +104,7 @@ export const create = action({
     } else {
       await saveMessage(ctx, components.agent, {
         threadId: args.threadId,
-        prompt: args.prompt,
+        prompt,
       });
     }
   },
@@ -95,6 +120,18 @@ export const getMany = query({
     const contactSession = await ctx.db.get(args.contactSessionId);
 
     if (!contactSession || contactSession.expiresAt < Date.now()) {
+      throw new ConvexError({
+        code: "UNAUTHORIZED",
+        message: "Invalid session",
+      });
+    }
+
+    const conversation = await ctx.db
+      .query("conversations")
+      .withIndex("by_thread_id", (q) => q.eq("threadId", args.threadId))
+      .unique();
+
+    if (!conversation || conversation.contactSessionId !== args.contactSessionId) {
       throw new ConvexError({
         code: "UNAUTHORIZED",
         message: "Invalid session",

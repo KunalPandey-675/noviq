@@ -1,11 +1,7 @@
-import { google } from "@ai-sdk/google";
 import { createTool } from "@convex-dev/agent";
-import { generateText } from "ai";
 import z from "zod";
 import { internal } from "../../../_generated/api";
-import { supportAgent } from "../agents/supportAgent";
 import rag from "../rag";
-import { SEARCH_INTERPRETER_PROMPT } from "../constants";
 
 export const search = createTool({
     description: "Search the knowledge base for relevant information to help answer user questions",
@@ -36,34 +32,18 @@ export const search = createTool({
             limit: 5,
         });
 
-        const contextText = `Found results in ${searchResult.entries
-            .map((e) => e.title || null)
-            .filter((t) => t !== null)
-            .join(", ")}. Here is the context:\n\n${searchResult.text}`;
+        if (!searchResult.text?.trim() || searchResult.entries.length === 0) {
+            return "No relevant information found in the knowledge base.";
+        }
 
-        const response = await generateText({
-            messages: [
-                {
-                    role: "system",
-                    content: SEARCH_INTERPRETER_PROMPT,
-                    // content: "You interpret knowlege base search results and provide helpful, accurate answers to user questions",
-                },
-                {
-                    role: "user",
-                    content: `User asked: "${args.query}"\n\nSearch results: ${contextText}`
-                }
-            ],
-            model: google.chat("gemini-3-flash-preview"),
-        });
+        const titles = searchResult.entries
+            .map((entry) => entry.title)
+            .filter((title): title is string => Boolean(title));
 
-        await supportAgent.saveMessage(ctx, {
-            threadId: ctx.threadId,
-            message: {
-                role: "assistant",
-                content: response.text,
-            },
-        });
+        const titleText = titles.length > 0
+            ? `Source documents: ${titles.join(", ")}.`
+            : "Source documents: untitled.";
 
-        return response.text;
+        return `${titleText}\n\n${searchResult.text}`;
     },
 });
