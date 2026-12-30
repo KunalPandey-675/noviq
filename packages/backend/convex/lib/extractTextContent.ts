@@ -3,11 +3,12 @@ import { generateText } from "ai";
 import type { StorageActionWriter } from "convex/server";
 import { assert } from "convex-helpers";
 import { Id } from "../_generated/dataModel";
+import { SUPPORT_AI_MODEL } from "../system/ai/constants";
 
 const AI_MODELS = {
-    image: google.chat("gemini-3-flash-preview"),
-    pdf: google.chat("gemini-3-flash-preview"),
-    html: google.chat("gemini-3-flash-preview"),
+    image: google.chat(SUPPORT_AI_MODEL),
+    pdf: google.chat(SUPPORT_AI_MODEL),
+    html: google.chat(SUPPORT_AI_MODEL),
 } as const;
 
 const SUPPORTED_IMAGE_TYPES = [

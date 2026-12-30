@@ -2,7 +2,7 @@ import { mutation, query } from "../_generated/server";
 import { components, internal } from "../_generated/api";
 import { ConvexError, v } from "convex/values";
 import { supportAgent } from "../system/ai/agents/supportAgent";
-import { MessageDoc, saveMessage } from "@convex-dev/agent";
+import { saveMessage } from "@convex-dev/agent";
 import { paginationOptsValidator } from "convex/server";
 
 export const getMany = query({
@@ -30,15 +30,30 @@ export const getMany = query({
 
     const conversationsWithLastMessage = await Promise.all(
       conversations.page.map(async (conversation) => {
-        let lastMessage: MessageDoc | null = null;
+        let lastMessage: {
+          text?: string;
+          message: { role: string };
+        } | null = null;
 
-        const messages = await supportAgent.listMessages(ctx, {
-          threadId: conversation.threadId,
-          paginationOpts: { numItems: 10, cursor: null },
-        });
+        if (conversation.lastMessageText !== undefined) {
+          lastMessage = {
+            text: conversation.lastMessageText,
+            message: { role: conversation.lastMessageRole ?? "assistant" },
+          };
+        } else {
+          const messages = await supportAgent.listMessages(ctx, {
+            threadId: conversation.threadId,
+            paginationOpts: { numItems: 10, cursor: null },
+          });
 
-        lastMessage =
-          messages.page.find((message) => message.text?.trim()) ?? null;
+          const latest = messages.page.find((message) => message.text?.trim());
+          lastMessage = latest
+            ? {
+                text: latest.text,
+                message: { role: latest.message?.role ?? "assistant" },
+              }
+            : null;
+        }
 
         return {
           _id: conversation._id,
@@ -111,6 +126,14 @@ export const create = mutation({
         message: "Invalid session",
       });
     }
+
+    if (session.organizationId !== args.organizationId) {
+      throw new ConvexError({
+        code: "UNAUTHORIZED",
+        message: "Invalid organization",
+      });
+    }
+
     // This refreshes the user's session if they are within the threshold
     await ctx.runMutation(internal.system.contactSessions.refresh, {
       contactSessionId: args.contactSessionId,
@@ -126,11 +149,14 @@ export const create = mutation({
       userId: args.organizationId,
     });
 
+    const greetMessage =
+      widgetSettings?.greetMessage || "Hello, how can I help you today?";
+
     await saveMessage(ctx, components.agent, {
       threadId,
       message: {
         role: "assistant",
-        content: widgetSettings?.greetMessage || "Hello, how can I help you today?",
+        content: greetMessage,
       },
     });
 
@@ -139,6 +165,8 @@ export const create = mutation({
       status: "unresolved",
       organizationId: args.organizationId,
       threadId,
+      lastMessageText: greetMessage,
+      lastMessageRole: "assistant",
     });
 
     return conversationId;

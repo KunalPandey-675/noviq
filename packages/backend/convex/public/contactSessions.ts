@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation } from "../_generated/server";
 
 const SESSION_DURATION_MS = 24 * 60 * 60 * 1000;
@@ -26,12 +26,29 @@ export const create = mutation({
         ),
     },
     handler: async (ctx, args) => {
+        const name = args.name.trim();
+        const email = args.email.trim();
+
+        if (!name || name.length > 120) {
+            throw new ConvexError({
+                code: "BAD_REQUEST",
+                message: "Invalid name",
+            });
+        }
+
+        if (!email || email.length > 254) {
+            throw new ConvexError({
+                code: "BAD_REQUEST",
+                message: "Invalid email",
+            });
+        }
+
         const now = Date.now();
         const expiresAt = now + SESSION_DURATION_MS;
 
         const contactSessionId = await ctx.db.insert("contactSessions", {
-            name: args.name,
-            email: args.email,
+            name,
+            email,
             organizationId: args.organizationId,
             expiresAt,
             metadata: args.metadata,

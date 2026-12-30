@@ -1,7 +1,6 @@
 import { mutation, query } from "../_generated/server";
 import { ConvexError, v } from "convex/values";
 import { supportAgent } from "../system/ai/agents/supportAgent";
-import { MessageDoc } from "@convex-dev/agent";
 import { paginationOptsValidator, PaginationResult } from "convex/server";
 import { Doc } from "../_generated/dataModel";
 
@@ -164,21 +163,36 @@ export const getMany = query({
 
         const conversationsWithAdditionalData = await Promise.all(
             conversations.page.map(async (conversation) => {
-                let lastMessage: MessageDoc | null = null;
-
                 const contactSession = await ctx.db.get(conversation.contactSessionId);
 
                 if (!contactSession) {
                     return null;
                 }
 
-                const messages = await supportAgent.listMessages(ctx, {
-                    threadId: conversation.threadId,
-                    paginationOpts: { numItems: 10, cursor: null },
-                });
+                let lastMessage: {
+                    text?: string;
+                    message: { role: string };
+                } | null = null;
 
-                lastMessage =
-                    messages.page.find((message) => message.text?.trim()) ?? null;
+                if (conversation.lastMessageText !== undefined) {
+                    lastMessage = {
+                        text: conversation.lastMessageText,
+                        message: { role: conversation.lastMessageRole ?? "assistant" },
+                    };
+                } else {
+                    const messages = await supportAgent.listMessages(ctx, {
+                        threadId: conversation.threadId,
+                        paginationOpts: { numItems: 10, cursor: null },
+                    });
+
+                    const latest = messages.page.find((message) => message.text?.trim());
+                    lastMessage = latest
+                        ? {
+                            text: latest.text,
+                            message: { role: latest.message?.role ?? "assistant" },
+                        }
+                        : null;
+                }
 
                 return {
                     ...conversation,
